@@ -1241,6 +1241,9 @@
                             <button type="submit" class="btn btn-success btn-block">
                                 حفظ وإرسال التقرير اليومي للإدارة
                             </button>
+                            <button type="button" id="cancel-edit-report-btn" onclick="cancelEditReport()" class="btn btn-outline btn-block hidden" style="margin-top:8px;">
+                                إلغاء التعديل
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -1589,7 +1592,7 @@
     <!-- ==================== المنطق البرمجي وربط Firebase Firestore (بدون Auth) ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, doc, setDoc, addDoc, deleteDoc, getDocs, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // إعدادات مشروع Firebase (byout-a4dfd) - بدون Auth ولا عزل
         const MANUAL_FIREBASE_CONFIG = {
@@ -1625,6 +1628,7 @@
 
         let db = null;
         let isCloudActive = false;
+        let editingReportId = null;
 
         let state = {
             role: null,
@@ -1923,6 +1927,7 @@
 
             state.role = "supervisor";
             state.supervisorUniId = uniId;
+            editingReportId = null;
             document.getElementById("supervisor-pin").value = "";
             updateLayoutChrome();
             navigateBottomTab("home");
@@ -1932,6 +1937,7 @@
         };
 
         window.logout = function () {
+            editingReportId = null;
             state.role = null;
             state.supervisorUniId = null;
             updateLayoutChrome();
@@ -1980,6 +1986,7 @@
                 return;
             }
             closeBossModal();
+            editingReportId = null;
             state.role = "boss";
             state.supervisorUniId = null;
 
@@ -2067,6 +2074,42 @@
             }
         }
 
+        window.startEditReport = function (reportId) {
+            const rep = state.reports.find(r => r.id === reportId && r.uniId === state.supervisorUniId);
+            if (!rep) return;
+
+            editingReportId = rep.id;
+            document.getElementById("report-date").value = rep.date || getTodayISO();
+            document.getElementById("act-initiatives").value = rep.initiatives || 0;
+            document.getElementById("act-seminars").value = rep.seminars || 0;
+            document.getElementById("act-conferences").value = rep.conferences || 0;
+            document.getElementById("act-workshops").value = rep.workshops || 0;
+            document.getElementById("act-trainings").value = rep.trainings || 0;
+            document.getElementById("act-celebrations").value = rep.celebrations || 0;
+            document.getElementById("act-beneficiaries").value = rep.beneficiaries || 0;
+            document.getElementById("act-forms").value = rep.volunteerForms || 0;
+            document.getElementById("act-visitors").value = rep.visitors || 0;
+            document.getElementById("act-notes").value = rep.notes || "";
+            updateLiveCounts();
+
+            const submitBtn = document.querySelector("#daily-report-form button[type='submit']");
+            submitBtn.textContent = "حفظ التعديلات على التقرير";
+            document.getElementById("cancel-edit-report-btn").classList.remove("hidden");
+            document.getElementById("daily-report-form").scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+
+        window.cancelEditReport = function () {
+            editingReportId = null;
+            ["act-initiatives", "act-seminars", "act-conferences", "act-workshops", "act-trainings", "act-celebrations", "act-beneficiaries", "act-forms", "act-visitors"].forEach(id => {
+                document.getElementById(id).value = 0;
+            });
+            document.getElementById("act-notes").value = "";
+            updateLiveCounts();
+            const submitBtn = document.querySelector("#daily-report-form button[type='submit']");
+            submitBtn.textContent = "حفظ وإرسال التقرير اليومي للإدارة";
+            document.getElementById("cancel-edit-report-btn").classList.add("hidden");
+        };
+
         window.handleReportSubmit = async function (e) {
             e.preventDefault();
             if (state.role !== "supervisor" || !state.supervisorUniId) return;
@@ -2093,25 +2136,53 @@
                 return;
             }
 
-            const newReport = {
-                uniId: uniObj.id,
-                uniName: uniObj.name,
-                date: dateVal,
-                initiatives,
-                seminars,
-                conferences,
-                workshops,
-                trainings,
-                celebrations,
-                beneficiaries,
-                volunteerForms,
-                visitors,
-                total,
-                notes,
-                createdAt: Date.now()
-            };
-
             try {
+                if (editingReportId) {
+                    const updatedPayload = {
+                        date: dateVal,
+                        initiatives,
+                        seminars,
+                        conferences,
+                        workshops,
+                        trainings,
+                        celebrations,
+                        beneficiaries,
+                        volunteerForms,
+                        visitors,
+                        total,
+                        notes,
+                        updatedAt: Date.now()
+                    };
+                    if (isCloudActive && db) {
+                        await updateDoc(doc(db, "artifacts", appId, "public", "data", "daily_reports", editingReportId), updatedPayload);
+                    } else {
+                        state.reports = state.reports.map(r => r.id === editingReportId ? { ...r, ...updatedPayload } : r);
+                        saveLocalBackup();
+                        renderSupervisorView();
+                    }
+                    cancelEditReport();
+                    showToast("تم تحديث التقرير بنجاح", "success");
+                    return;
+                }
+
+                const newReport = {
+                    uniId: uniObj.id,
+                    uniName: uniObj.name,
+                    date: dateVal,
+                    initiatives,
+                    seminars,
+                    conferences,
+                    workshops,
+                    trainings,
+                    celebrations,
+                    beneficiaries,
+                    volunteerForms,
+                    visitors,
+                    total,
+                    notes,
+                    createdAt: Date.now()
+                };
+
                 if (isCloudActive && db) {
                     await addDoc(collection(db, "artifacts", appId, "public", "data", "daily_reports"), newReport);
                 } else {
@@ -2121,11 +2192,7 @@
                     renderSupervisorView();
                 }
 
-                ["act-initiatives", "act-seminars", "act-conferences", "act-workshops", "act-trainings", "act-celebrations", "act-beneficiaries", "act-forms", "act-visitors"].forEach(id => {
-                    document.getElementById(id).value = 0;
-                });
-                updateLiveCounts();
-                document.getElementById("act-notes").value = "";
+                cancelEditReport();
                 showToast("تم إرسال التقرير اليومي للإدارة بنجاح", "success");
             } catch (err) {
                 console.error(err);
@@ -2164,9 +2231,12 @@
             } else {
                 histBox.innerHTML = myReports.slice(0, 15).map(r => `
                     <div class="history-row">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <span style="font-size:0.86rem; font-weight:900; color:var(--blue-900);">تاريخ: ${formatArabicDate(r.date)}</span>
-                            <span style="font-size:0.8rem; font-weight:800; color:var(--green-700);">الإجمالي: ${r.total}</span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-size:0.8rem; font-weight:800; color:var(--green-700);">الإجمالي: ${r.total}</span>
+                                <button type="button" onclick="startEditReport('${r.id}')" class="btn btn-outline btn-sm">تعديل</button>
+                            </div>
                         </div>
                         <div class="tags-wrap">
                             ${r.initiatives ? `<span class="stat-tag">مبادرات: ${r.initiatives}</span>` : ""}
