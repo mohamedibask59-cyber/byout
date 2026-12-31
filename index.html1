@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>منظومة بيوت التطوع | الجامعات المصرية</title>
+    <style>
+        /* ==================== متغيرات التصميم الرسمية (أبيض، أزرق ملكي، أخضر) ==================== */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --blue-900: #1e3a8a;
+            --blue-800: #1e40af;
+            --blue-700: #1d4ed8;
+            --blue-600: #2563eb;
+            --blue-100: #dbeafe;
+            --blue-50: #eff6ff;
+            --green-700: #047857;
+            --green-600: #059669;
+            --green-500: #10b981;
+            --green-100: #d1fae5;
+            --green-50: #ecfdf5;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #94a3b8;
+            --border-color: #e2e8f0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 20px 40px -10px rgba(30, 58, 138, 0.18);
+        }
+
+        /* ==================== إعادة الضبط والأساسيات ==================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            padding-bottom: 76px;
+        }
+
+        body.boss-mode {
+            padding-bottom: 0;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== 1. الشاشة الترحيبية (Splash Screen) - عبارة بيوت التطوع فقط ==================== */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(145deg, #ffffff 0%, #eff6ff 55%, #ecfdf5 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+
+        #splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-emblem {
+            width: 92px;
+            height: 92px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, var(--blue-800), var(--green-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 26px;
+            box-shadow: 0 16px 35px rgba(30, 58, 138, 0.22);
+            animation: floatBadge 2.4s ease-in-out infinite;
+        }
+
+        @keyframes floatBadge {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .splash-words {
+            font-size: clamp(2.4rem, 8vw, 3.8rem);
+            font-weight: 900;
+            letter-spacing: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .splash-word {
+            display: inline-block;
+            color: var(--blue-900);
+            opacity: 0;
+            transform: translateY(18px) scale(0.95);
+            transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .splash-word.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .splash-word.accent {
+            color: var(--green-600);
+        }
+
+        /* ==================== الشريط العلوي الرسمي (Header) ==================== */
+        .app-header {
+            background: #ffffff;
+            border-bottom: 3px solid var(--green-600);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+            padding: 4px 6px;
+            border-radius: var(--radius-md);
+            transition: transform 0.12s;
+        }
+
+        .brand-trigger:active {
+            transform: scale(0.97);
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--blue-800), var(--green-600));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--blue-900);
+            line-height: 1.25;
+        }
+
+        .brand-subtitle {
+            font-size: 0.76rem;
+            color: var(--green-700);
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 99px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green-500);
+        }
+
+        .status-dot.local {
+            background: var(--blue-600);
+        }
+
+        /* ==================== الحاوية الرئيسية ==================== */
+        .main-container {
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 22px 16px 36px;
+            flex: 1;
+        }
+
+        /* ==================== شريط التنقل السفلي الثابت (Bottom Navigation Bar) ==================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            background: #ffffff;
+            border-top: 1.5px solid var(--border-color);
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+            display: flex;
+            justify-content: center;
+            padding: 6px 12px env(safe-area-inset-bottom, 8px);
+        }
+
+        .bottom-nav-inner {
+            max-width: 520px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .nav-item-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item-btn.active {
+            background: var(--blue-50);
+            color: var(--blue-800);
+        }
+
+        .nav-item-btn.active svg {
+            stroke: var(--green-600);
+        }
+
+        /* ==================== البطاقات والأزرار والحقول ==================== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .card-header-banner {
+            background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 100%);
+            color: #ffffff;
+            padding: 22px 24px;
+            position: relative;
+        }
+
+        .card-header-banner.green-accent {
+            border-bottom: 4px solid var(--green-500);
+        }
+
+        .card-body {
+            padding: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 0.98rem;
+            font-weight: 600;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--blue-600);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .pin-input {
+            text-align: center;
+            letter-spacing: 0.45em;
+            font-size: 1.35rem;
+            font-weight: 900;
+            direction: ltr;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.12s, background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue-800), var(--blue-600));
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--green-700), var(--green-600));
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.24);
+        }
+
+        .btn-success:hover {
+            background: var(--green-700);
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: var(--blue-800);
+            border: 1.5px solid #cbd5e1;
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-subtle);
+            border-color: var(--blue-600);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .btn-sm {
+            padding: 8px 13px;
+            font-size: 0.82rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* ==================== شاشة تسجيل الدخول ==================== */
+        .login-wrapper {
+            max-width: 460px;
+            margin: 12px auto 0;
+        }
+
+        .security-note {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+            color: var(--blue-900);
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        /* ==================== بوابة المشرف ==================== */
+        .portal-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #ffffff;
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 18px;
+        }
+
+        .uni-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--green-50);
+            color: var(--green-700);
+            border: 1px solid var(--green-100);
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .grid-2 {
+                grid-template-columns: 1.35fr 0.95fr;
+            }
+        }
+
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (min-width: 600px) {
+            .activities-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .activity-box {
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 11px;
+            transition: border-color 0.2s;
+        }
+
+        .activity-box:focus-within {
+            border-color: var(--green-600);
+            background: #ffffff;
+        }
+
+        .activity-box label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--blue-900);
+            margin-bottom: 6px;
+        }
+
+        .activity-box input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid #cbd5e1;
+            font-size: 1.08rem;
+            font-weight: 900;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        .live-summary-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: var(--blue-50);
+            border: 1px solid var(--blue-100);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .live-summary-strip span {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .live-summary-strip strong {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--blue-900);
+        }
+
+        .msg-item {
+            padding: 13px;
+            border-radius: var(--radius-md);
+            background: var(--blue-50);
+            border-right: 4px solid var(--blue-700);
+            margin-bottom: 10px;
+        }
+
+        .msg-item.broadcast {
+            background: var(--green-50);
+            border-right-color: var(--green-600);
+        }
+
+        .msg-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .msg-text {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: pre-line;
+        }
+
+        .history-row {
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            background: #ffffff;
+        }
+
+        .tags-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .stat-tag {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        /* ==================== صفحة الرانكينج العام للمشرفين ==================== */
+        .podium-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 700px) {
+            .podium-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .podium-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            position: relative;
+        }
+
+        .podium-card.gold {
+            border-color: #f59e0b;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+        }
+
+        .podium-card.silver {
+            border-color: #94a3b8;
+            background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        }
+
+        .podium-card.bronze {
+            border-color: #d97706;
+            background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+        }
+
+        .medal-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .gold .medal-pill { background: #fef3c7; color: #b45309; }
+        .silver .medal-pill { background: #e2e8f0; color: #334155; }
+        .bronze .medal-pill { background: #ffedd5; color: #c2410c; }
+
+        .public-rank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .public-rank-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: transform 0.15s;
+        }
+
+        .public-rank-row.highlight-mine {
+            border-color: var(--green-600);
+            background: var(--green-50);
+        }
+
+        .rank-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.9rem;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .rank-circle.r1 { background: #fef3c7; color: #b45309; }
+        .rank-circle.r2 { background: #e2e8f0; color: #334155; }
+        .rank-circle.r3 { background: #ffedd5; color: #c2410c; }
+
+        /* ==================== لوحة المدير العام (Big Boss) ==================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            border-top: 4px solid var(--blue-700);
+        }
+
+        .kpi-card.green {
+            border-top-color: var(--green-600);
+        }
+
+        .kpi-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .kpi-value {
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: var(--blue-900);
+            line-height: 1.1;
+        }
+
+        .kpi-card.green .kpi-value {
+            color: var(--green-700);
+        }
+
+        .leaders-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        @media (min-width: 768px) {
+            .leaders-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .leader-card {
+            background: linear-gradient(145deg, #ffffff 0%, var(--blue-50) 100%);
+            border: 1.5px solid var(--blue-100);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+
+        .leader-card.month {
+            background: linear-gradient(145deg, #ffffff 0%, var(--green-50) 100%);
+            border-color: var(--green-100);
+        }
+
+        .leader-period {
+            display: inline-block;
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: var(--blue-800);
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .leader-card.month .leader-period {
+            background: var(--green-700);
+        }
+
+        .leader-name {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .leader-score {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .tab-btn.active {
+            background: var(--blue-800);
+            border-color: var(--blue-800);
+            color: #ffffff;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th {
+            background: var(--bg-subtle);
+            color: var(--blue-900);
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 12px 10px;
+            text-align: right;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 0.82rem;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+        }
+
+        .rank-1 { background: #fef3c7; color: #b45309; }
+        .rank-2 { background: #e2e8f0; color: #334155; }
+        .rank-3 { background: #ffedd5; color: #c2410c; }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue-600), var(--green-500));
+            border-radius: 99px;
+        }
+
+        .pins-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .pins-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 960px) {
+            .pins-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .pin-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .add-house-box {
+            background: linear-gradient(135deg, var(--green-50) 0%, var(--blue-50) 100%);
+            border: 1.5px solid var(--green-100);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .add-house-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        @media (min-width: 720px) {
+            .add-house-form {
+                grid-template-columns: 2fr 1fr auto auto;
+                align-items: center;
+            }
+        }
+
+        /* ==================== النوافذ المنبثقة (Modals) ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            max-width: 420px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ==================== الإشعارات العائمة (Toasts) ==================== */
+        #toast-box {
+            position: fixed;
+            bottom: 84px;
+            left: 16px;
+            right: 16px;
+            max-width: 400px;
+            margin: 0 auto;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast.success { background: var(--green-700); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--blue-800); }
+
+        .app-footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 1. الشاشة الترحيبية (عبارة بيوت التطوع فقط) ==================== -->
+    <div id="splash-screen">
+        <div class="splash-emblem">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M10 9h4"/>
+            </svg>
+        </div>
+        <div class="splash-words" aria-label="بيوت التطوع">
+            <span id="word-1" class="splash-word">بيوت</span>
+            <span id="word-2" class="splash-word accent">التطوع</span>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div id="toast-box"></div>
+
+    <!-- ==================== 2. الشريط العلوي ==================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div id="secret-brand-btn" class="brand-trigger" title="بيوت التطوع">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">بيوت التطوع</div>
+                    <div class="brand-subtitle">الجامعات المصرية</div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="status-pill">
+                    <span id="conn-dot" class="status-dot local"></span>
+                    <span id="conn-text">متصل</span>
+                </div>
+                <button id="logout-btn" type="button" onclick="logout()" class="btn btn-outline btn-sm hidden">
+                    تسجيل خروج
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 3. المحتوى الرئيسي ==================== -->
+    <main class="main-container">
+
+        <!-- أ) شاشة دخول المشرفين -->
+        <section id="view-login" class="login-wrapper">
+            <div class="card">
+                <div class="card-header-banner green-accent">
+                    <h1 style="font-size: 1.32rem; font-weight: 900; margin-bottom: 4px;">بوابة مشرفي بيوت التطوع</h1>
+                    <p style="font-size: 0.85rem; opacity: 0.92;">اختر بيت التطوع التابع لجامعتك وأدخل الرقم السري لتسجيل أنشطة اليوم</p>
+                </div>
+                <div class="card-body">
+                    <form id="supervisor-login-form" onsubmit="handleSupervisorLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="uni-select">اختر الجامعة / بيت التطوع</label>
+                            <select id="uni-select" class="form-control" required>
+                                <option value="">-- اختر الجامعة التابع لها --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="supervisor-pin">الرقم السري الخاص بالمشرف (4 أرقام)</label>
+                            <input type="password" id="supervisor-pin" class="form-control pin-input" inputmode="numeric" maxlength="6" placeholder="••••" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <span>دخول إلى بيت التطوع</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <div class="security-note">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <div>
+                            بيانات وتقارير كل بيت تطوع معزولة ومحمية برقم سري مستقل، ويمكنك متابعة الترتيب العام من تبويب <strong>"الرانكينج"</strong> بالأسفل.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ب) لوحة المشرف بعد تسجيل الدخول -->
+        <section id="view-supervisor" class="hidden">
+            <div class="portal-topbar">
+                <div>
+                    <div class="uni-badge">
+                        <span>●</span>
+                        <span id="sup-uni-name">جامعة القاهرة</span>
+                    </div>
+                    <h2 style="font-size: 1.18rem; font-weight: 900; color: var(--blue-900);">لوحة تسجيل الأنشطة اليومية</h2>
+                </div>
+                <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-muted);" id="today-date-badge"></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header-banner green-accent" style="padding: 18px 22px;">
+                        <h3 style="font-size: 1.06rem; font-weight: 900;">تسجيل فعاليات وأنشطة اليوم</h3>
+                        <p style="font-size: 0.8rem; opacity: 0.92;">أدخل أعداد الفعاليات والتدريبات المنفذة داخل بيت التطوع</p>
+                    </div>
+                    <div class="card-body">
+                        <form id="daily-report-form" onsubmit="handleReportSubmit(event)">
+                            <div class="form-group">
+                                <label class="form-label" for="report-date">تاريخ التنفيذ</label>
+                                <input type="date" id="report-date" class="form-control" required>
+                            </div>
+
+                            <div class="activities-grid">
+                                <div class="activity-box">
+                                    <label for="act-initiatives">مبادرات الحرم الجامعي</label>
+                                    <input type="number" id="act-initiatives" min="0" value="0" oninput="updateLiveCounts()" required>
+                                </div>
+                                <div class="activity-box">
+                                    <label for="act-seminars">ندوات</label>
+                                    <input type="number" id="act-seminars" min="0" value="0" oninput="updateLiveCounts()" required>
+                                </div>
+                                <div class="activity-box">
+                                    <label for="act-conferences">مؤتمرات</label>
+                                    <input type="number" id="act-conferences" min="0" value="0" oninput="updateLiveCounts()" required>
+                                </div>
+                                <div class="activity-box">
+                                    <label for="act-workshops">ورش عمل</label>
+                                    <input type="number" id="act-workshops" min="0" value="0" oninput="updateLiveCounts()" required>
+                                </div>
+                                <div class="activity-box">
+                                    <label for="act-trainings">تدريبات</label>
+                                    <input type="number" id="act-trainings" min="0" value="0" oninput="updateLiveCounts()" required>
+                                </div>
+                                <div class="activity-box">
+                                    <label for="act-celebrations">احتفالات</label>
+                                    <input type="number" id="act-celebrations" min="0" value="0" oninput="updateLiveCounts()" required>
+                                </div>
+                            </div>
+
+                            <div class="live-summary-strip">
+                                <div>
+                                    <span>عدد التدريبات في هذا اليوم</span>
+                                    <strong id="live-trainings-count" style="color: var(--green-700);">0</strong>
+                                </div>
+                                <div>
+                                    <span>إجمالي الفعاليات اليومية</span>
+                                    <strong id="live-events-count">0</strong>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="act-notes">ملاحظات أو تفاصيل إضافية (اختياري)</label>
+                                <textarea id="act-notes" rows="2" class="form-control" placeholder="اكتب نبذة مختصرة عن أبرز فعاليات اليوم..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-block">
+                                حفظ وإرسال التقرير اليومي للإدارة
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 style="font-size: 1.02rem; font-weight: 900; color: var(--blue-900); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue-700)" stroke-width="2.2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                                <span>رسائل وتوجيهات الإدارة المركزية</span>
+                            </h3>
+                            <div id="sup-messages-list">
+                                <p style="font-size: 0.85rem; color: var(--text-light); text-align: center; padding: 14px 0;">لا توجد رسائل موجهة لبيت التطوع حالياً.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 style="font-size: 1.02rem; font-weight: 900; color: var(--blue-900); margin-bottom: 12px;">
+                                سجل تقارير بيت التطوع (خاص بجامعتك)
+                            </h3>
+                            <div id="sup-history-list">
+                                <p style="font-size: 0.85rem; color: var(--text-light); text-align: center; padding: 14px 0;">لم يتم تسجيل تقارير بعد.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ج) صفحة الرانكينج العام -->
+        <section id="view-public-ranking" class="hidden">
+            <div class="portal-topbar" style="border-right: 5px solid var(--green-600);">
+                <div>
+                    <div class="uni-badge">
+                        <span>🏆</span>
+                        <span>لوحة الشرف والمنافسة بين الجامعات</span>
+                    </div>
+                    <h2 style="font-size: 1.2rem; font-weight: 900; color: var(--blue-900);">الترتيب العام لبيوت التطوع</h2>
+                </div>
+                <select id="public-ranking-period" onchange="renderPublicRankingView()" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.86rem;">
+                    <option value="all">الترتيب العام الكلي</option>
+                    <option value="today">ترتيب اليوم</option>
+                    <option value="week">ترتيب الأسبوع</option>
+                    <option value="month">ترتيب الشهر الحالي</option>
+                </select>
+            </div>
+
+            <div id="public-podium-grid" class="podium-grid"></div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h3 style="font-size: 1.02rem; font-weight: 900; color: var(--blue-900); margin-bottom: 14px;">
+                        الترتيب الكامل لجميع بيوت التطوع (<span id="public-houses-count">13</span> بيت تطوع)
+                    </h3>
+                    <div id="public-ranking-list" class="public-rank-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- د) لوحة المدير العام السرية (Big Boss) -->
+        <section id="view-boss" class="hidden">
+            <div class="portal-topbar" style="border-right: 5px solid var(--blue-800);">
+                <div>
+                    <div class="uni-badge" style="background: var(--blue-50); color: var(--blue-800); border-color: var(--blue-100);">
+                        <span>★</span>
+                        <span>الإدارة العليا المركزية (صلاحيات كاملة)</span>
+                    </div>
+                    <h2 style="font-size: 1.25rem; font-weight: 900; color: var(--blue-900);">لوحة القيادة والرانكينج الشامل</h2>
+                </div>
+                <div style="font-size: 0.84rem; font-weight: 800; color: var(--green-700);" id="boss-total-houses-badge">
+                    إجمالي بيوت التطوع: 13
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">إجمالي الفعاليات والأنشطة</div>
+                    <div class="kpi-value" id="kpi-total-activities">0</div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-label">إجمالي التدريبات المنفذة</div>
+                    <div class="kpi-value" id="kpi-total-trainings">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">بيوت نشطة اليوم</div>
+                    <div class="kpi-value" id="kpi-active-today">0 / 13</div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-label">عدد التقارير المستلمة</div>
+                    <div class="kpi-value" id="kpi-total-reports">0</div>
+                </div>
+            </div>
+
+            <div class="leaders-grid">
+                <div class="leader-card">
+                    <span class="leader-period">أعلى بيت تطوع اليوم</span>
+                    <div class="leader-name" id="top-today-name">لا توجد بيانات اليوم</div>
+                    <div class="leader-score" id="top-today-score">0 فعالية وتدريب</div>
+                </div>
+                <div class="leader-card">
+                    <span class="leader-period">أعلى بيت تطوع في الأسبوع</span>
+                    <div class="leader-name" id="top-week-name">لا توجد بيانات هذا الأسبوع</div>
+                    <div class="leader-score" id="top-week-score">0 فعالية وتدريب</div>
+                </div>
+                <div class="leader-card month">
+                    <span class="leader-period">أعلى بيت تطوع في الشهر</span>
+                    <div class="leader-name" id="top-month-name">لا توجد بيانات هذا الشهر</div>
+                    <div class="leader-score" id="top-month-score">0 فعالية وتدريب</div>
+                </div>
+            </div>
+
+            <div class="tabs-bar">
+                <button type="button" class="tab-btn active" onclick="switchBossTab('ranking', this)">الرانكينج التفصيلي</button>
+                <button type="button" class="tab-btn" onclick="switchBossTab('reports', this)">سجل التقارير اليومية</button>
+                <button type="button" class="tab-btn" onclick="switchBossTab('messages', this)">إرسال رسائل وتوجيهات</button>
+                <button type="button" class="tab-btn" onclick="switchBossTab('security', this)">إدارة بيوت التطوع والأرقام السرية</button>
+            </div>
+
+            <div id="boss-tab-ranking" class="card">
+                <div class="card-body">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+                        <h3 style="font-size: 1.08rem; font-weight: 900; color: var(--blue-900);">ترتيب بيوت التطوع حسب النشاط</h3>
+                        <select id="ranking-period-filter" onchange="renderBossDashboard()" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.86rem;">
+                            <option value="all">الإجمالي الكلي (منذ البداية)</option>
+                            <option value="today">نشاط اليوم فقط</option>
+                            <option value="week">آخر 7 أيام (الأسبوع)</option>
+                            <option value="month">الشهر الحالي</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>المركز</th>
+                                    <th>بيت التطوع / الجامعة</th>
+                                    <th>مبادرات</th>
+                                    <th>ندوات</th>
+                                    <th>مؤتمرات</th>
+                                    <th>ورش عمل</th>
+                                    <th>تدريبات</th>
+                                    <th>احتفالات</th>
+                                    <th>الإجمالي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ranking-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="boss-tab-reports" class="card hidden">
+                <div class="card-body">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;">
+                        <h3 style="font-size: 1.08rem; font-weight: 900; color: var(--blue-900);">جميع التقارير الواردة من المشرفين</h3>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            <select id="boss-uni-filter" onchange="renderBossDashboard()" class="form-control" style="width: auto; padding: 8px 12px; font-size: 0.85rem;">
+                                <option value="all">كل بيوت التطوع</option>
+                            </select>
+                            <input type="date" id="boss-date-filter" onchange="renderBossDashboard()" class="form-control" style="width: auto; padding: 8px 12px; font-size: 0.85rem;">
+                            <button type="button" onclick="clearBossReportFilters()" class="btn btn-outline btn-sm">إظهار الكل</button>
+                        </div>
+                    </div>
+                    <div id="boss-all-reports-list"></div>
+                </div>
+            </div>
+
+            <div id="boss-tab-messages" class="card hidden">
+                <div class="card-body">
+                    <h3 style="font-size: 1.08rem; font-weight: 900; color: var(--blue-900); margin-bottom: 14px;">إرسال رسالة أو توجيه لبيوت التطوع</h3>
+                    <form onsubmit="handleSendBossMessage(event)" style="margin-bottom: 24px;">
+                        <div class="form-group">
+                            <label class="form-label" for="msg-target">الجهة المستلمة</label>
+                            <select id="msg-target" class="form-control" required>
+                                <option value="all">تعميم إلى جميع بيوت التطوع</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="msg-content">نص الرسالة أو التوجيه الصباحي</label>
+                            <textarea id="msg-content" rows="3" class="form-control" placeholder="اكتب رسالتك هنا لتظهر فوراً لدى المشرف المختص..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">إرسال الرسالة الآن</button>
+                    </form>
+
+                    <h4 style="font-size: 0.96rem; font-weight: 900; color: var(--text-main); margin-bottom: 10px;">سجل الرسائل المرسلة</h4>
+                    <div id="boss-sent-messages-list"></div>
+                </div>
+            </div>
+
+            <div id="boss-tab-security" class="card hidden">
+                <div class="card-body">
+                    <div class="add-house-box">
+                        <h3 style="font-size: 1.05rem; font-weight: 900; color: var(--green-700);">+ إضافة بيت تطوع جديد للمنظومة</h3>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                            أضف أي جامعة أو بيت تطوع جديد (مثل: جامعة البحر الأحمر) وسيحصل مشرفه فوراً على كافة الصلاحيات ويظهر في الرانكينج والقوائم.
+                        </p>
+                        <form onsubmit="handleAddNewHouse(event)" class="add-house-form">
+                            <input type="text" id="new-house-name" class="form-control" placeholder="اسم الجامعة / بيت التطوع الجديد (مثال: جامعة البحر الأحمر)" required>
+                            <input type="text" id="new-house-pin" class="form-control" inputmode="numeric" maxlength="6" placeholder="الرقم السري (4 أرقام)" required>
+                            <button type="button" onclick="generateRandomHousePin()" class="btn btn-outline btn-sm" style="height: 46px;">توليد رقم</button>
+                            <button type="submit" class="btn btn-success btn-sm" style="height: 46px;">إضافة بيت التطوع</button>
+                        </form>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <h3 style="font-size: 1.06rem; font-weight: 900; color: var(--blue-900);">الأرقام السرية للمشرفين والمدير العام</h3>
+                            <p style="font-size: 0.82rem; color: var(--text-muted);">قائمة سرية لا تظهر إلا داخل لوحة المدير العام فقط</p>
+                        </div>
+                        <button type="button" onclick="openResetModal()" class="btn btn-danger-soft btn-sm">
+                            تصفير كافة التقارير والرسائل (البدء من 0)
+                        </button>
+                    </div>
+
+                    <div style="background: var(--blue-50); border: 1.5px solid var(--blue-100); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                        <div>
+                            <div style="font-weight: 900; color: var(--blue-900); font-size: 0.95rem;">الرقم السري للمدير العام (Big Boss)</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">يُستخدم لفتح هذه اللوحة السرية</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="boss-pin-input" maxlength="8" class="form-control" style="width: 110px; padding: 8px; text-align: center; font-weight: 900;">
+                            <button type="button" onclick="saveBossPin()" class="btn btn-success btn-sm">حفظ</button>
+                        </div>
+                    </div>
+
+                    <div id="pins-management-grid" class="pins-grid"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== شريط التنقل السفلي الثابت ==================== -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="التنقل الرئيسي">
+        <div class="bottom-nav-inner">
+            <button type="button" id="nav-btn-home" class="nav-item-btn active" onclick="navigateBottomTab('home')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span>الرئيسية</span>
+            </button>
+            <button type="button" id="nav-btn-ranking" class="nav-item-btn" onclick="navigateBottomTab('ranking')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                </svg>
+                <span>الرانكينج</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== نافذة دخول المدير العام السرية ==================== -->
+    <div id="boss-login-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="card-header-banner" style="padding: 18px 22px;">
+                <h3 style="font-size: 1.1rem; font-weight: 900;">بوابة الإدارة العليا السرية</h3>
+                <p style="font-size: 0.8rem; opacity: 0.9;">أدخل الرقم السري للمدير العام للمتابعة</p>
+            </div>
+            <div class="card-body">
+                <form onsubmit="handleBossLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="boss-modal-pin">الرقم السري للمدير العام</label>
+                        <input type="password" id="boss-modal-pin" class="form-control pin-input" inputmode="numeric" maxlength="8" placeholder="••••" required>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                        <button type="button" onclick="closeBossModal()" class="btn btn-outline btn-sm">إلغاء</button>
+                        <button type="submit" class="btn btn-primary btn-sm">دخول الإدارة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تأكيد التصفير ==================== -->
+    <div id="reset-confirm-modal" class="modal-backdrop">
+        <div class="modal-box" style="border: 2px solid var(--danger);">
+            <div style="background: var(--danger); color: #ffffff; padding: 16px 20px;">
+                <h3 style="font-size: 1.05rem; font-weight: 900;">تأكيد تصفير بيانات المنظومة</h3>
+            </div>
+            <div class="card-body">
+                <p style="font-size: 0.9rem; font-weight: 700; color: var(--text-main); margin-bottom: 18px;">
+                    هل أنت متأكد من مسح جميع التقارير اليومية والرسائل والعودة إلى الصفر (0)؟ ستبقى جميع بيوت التطوع وأرقامها السرية محفوظة.
+                </p>
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <button type="button" onclick="closeResetModal()" class="btn btn-outline btn-sm">إلغاء</button>
+                    <button type="button" onclick="executeSystemReset()" class="btn btn-danger btn-sm">نعم، تصفير الكل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== الفوتر ==================== -->
+    <footer class="app-footer">
+        منظومة متابعة بيوت التطوع بالجامعات المصرية • جميع الحقوق محفوظة © 2026
+    </footer>
+
+    <!-- ==================== المنطق البرمجي وربط Firebase Firestore (بدون Auth) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, addDoc, deleteDoc, getDocs, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // إعدادات مشروع Firebase (byout-a4dfd) - بدون Auth ولا عزل
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBkUEPrwjDG67eoZkTVJW_jUW3YSF5ViuM",
+            authDomain: "byout-a4dfd.firebaseapp.com",
+            databaseURL: "https://byout-a4dfd-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "byout-a4dfd",
+            storageBucket: "byout-a4dfd.firebasestorage.app",
+            messagingSenderId: "1058918136373",
+            appId: "1:1058918136373:web:87093fdeb07754a444cf7c",
+            measurementId: "G-ERBPN4NHJ4"
+        };
+
+        // قائمة الجامعات الـ 13 الأساسية بأرقام سرية مستقلة وعشوائية من 4 أرقام
+        const DEFAULT_UNIVERSITIES = [
+            { id: "cairo", name: "جامعة القاهرة", defaultPin: "8419", isCustom: false },
+            { id: "ain_shams", name: "جامعة عين شمس", defaultPin: "3952", isCustom: false },
+            { id: "helwan", name: "جامعة حلوان", defaultPin: "7104", isCustom: false },
+            { id: "zagazig", name: "جامعة الزقازيق", defaultPin: "5286", isCustom: false },
+            { id: "damanhour", name: "جامعة دمنهور", defaultPin: "9037", isCustom: false },
+            { id: "mansoura", name: "جامعة المنصورة", defaultPin: "2641", isCustom: false },
+            { id: "portsaid", name: "جامعة بورسعيد", defaultPin: "6815", isCustom: false },
+            { id: "qena", name: "جامعة قنا", defaultPin: "4390", isCustom: false },
+            { id: "sohag", name: "جامعة سوهاج", defaultPin: "1758", isCustom: false },
+            { id: "aswan", name: "جامعة أسوان", defaultPin: "8923", isCustom: false },
+            { id: "damietta", name: "جامعة دمياط", defaultPin: "3406", isCustom: false },
+            { id: "alexandria", name: "جامعة الإسكندرية", defaultPin: "6172", isCustom: false },
+            { id: "october6", name: "جامعة 6 أكتوبر", defaultPin: "9548", isCustom: false }
+        ];
+
+        const STORAGE_KEY = "volunteer_houses_v3_data";
+        const appId = typeof __app_id !== "undefined" ? __app_id : "volunteer-houses-eg";
+
+        let db = null;
+        let isCloudActive = false;
+
+        let state = {
+            role: null,
+            activeBottomTab: "home",
+            supervisorUniId: null,
+            bossPin: "9941",
+            universities: [...DEFAULT_UNIVERSITIES],
+            pins: {},
+            reports: [],
+            messages: []
+        };
+
+        DEFAULT_UNIVERSITIES.forEach(u => {
+            state.pins[u.id] = u.defaultPin;
+        });
+
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.bossPin) state.bossPin = parsed.bossPin;
+                    if (Array.isArray(parsed.universities) && parsed.universities.length > 0) {
+                        state.universities = parsed.universities;
+                    }
+                    if (parsed.pins) state.pins = { ...state.pins, ...parsed.pins };
+                    if (Array.isArray(parsed.reports)) state.reports = parsed.reports;
+                    if (Array.isArray(parsed.messages)) state.messages = parsed.messages;
+                }
+            } catch (e) {
+                console.warn("Local storage unavailable");
+            }
+        }
+
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    bossPin: state.bossPin,
+                    universities: state.universities,
+                    pins: state.pins,
+                    reports: state.reports,
+                    messages: state.messages
+                }));
+            } catch (e) {
+                console.warn("Could not save locally");
+            }
+        }
+
+        function initSplash() {
+            const w1 = document.getElementById("word-1");
+            const w2 = document.getElementById("word-2");
+            const splash = document.getElementById("splash-screen");
+
+            setTimeout(() => { w1.classList.add("visible"); }, 220);
+            setTimeout(() => { w2.classList.add("visible"); }, 680);
+            setTimeout(() => {
+                if (splash) {
+                    splash.classList.add("fade-out");
+                    setTimeout(() => splash.remove(), 700);
+                }
+            }, 2200);
+        }
+
+        function showToast(msg, type = "info") {
+            const box = document.getElementById("toast-box");
+            const el = document.createElement("div");
+            el.className = `toast ${type}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                el.style.transition = "opacity 0.3s";
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function populateAllSelects() {
+            const loginSelect = document.getElementById("uni-select");
+            const bossFilter = document.getElementById("boss-uni-filter");
+            const msgTarget = document.getElementById("msg-target");
+
+            const prevLoginVal = loginSelect.value;
+            const prevBossFilterVal = bossFilter.value;
+            const prevMsgTargetVal = msgTarget.value;
+
+            loginSelect.innerHTML = `<option value="">-- اختر الجامعة التابع لها --</option>`;
+            bossFilter.innerHTML = `<option value="all">كل بيوت التطوع (${state.universities.length})</option>`;
+            msgTarget.innerHTML = `<option value="all">تعميم إلى جميع بيوت التطوع (${state.universities.length})</option>`;
+
+            state.universities.forEach(u => {
+                loginSelect.add(new Option(u.name, u.id));
+                bossFilter.add(new Option(u.name, u.id));
+                msgTarget.add(new Option(`توجيه خاص: ${u.name}`, u.id));
+            });
+
+            if (prevLoginVal) loginSelect.value = prevLoginVal;
+            if (prevBossFilterVal) bossFilter.value = prevBossFilterVal;
+            if (prevMsgTargetVal) msgTarget.value = prevMsgTargetVal;
+
+            const todayStr = getTodayISO();
+            const dateInput = document.getElementById("report-date");
+            if (!dateInput.value) dateInput.value = todayStr;
+            document.getElementById("today-date-badge").textContent = "تاريخ اليوم: " + formatArabicDate(todayStr);
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split("T")[0];
+        }
+
+        function formatArabicDate(isoStr) {
+            if (!isoStr) return "";
+            const parts = isoStr.split("-");
+            if (parts.length !== 3) return isoStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        async function initFirebase() {
+            try {
+                let config = null;
+                if (typeof __firebase_config !== "undefined" && __firebase_config) {
+                    config = JSON.parse(__firebase_config);
+                } else if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+                    config = MANUAL_FIREBASE_CONFIG;
+                }
+
+                if (!config) return;
+
+                const app = initializeApp(config);
+                db = getFirestore(app);
+                isCloudActive = true;
+
+                const dot = document.getElementById("conn-dot");
+                const txt = document.getElementById("conn-text");
+                dot.classList.remove("local");
+                txt.textContent = "متصل سحابياً";
+
+                startCloudListeners();
+            } catch (err) {
+                console.warn("Running in local mode:", err.message);
+            }
+        }
+
+        function startCloudListeners() {
+            if (!db) return;
+
+            const configRef = doc(db, "artifacts", appId, "public", "data", "system_config", "main");
+            onSnapshot(configRef, async (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (Array.isArray(data.universities) && data.universities.length > 0) {
+                        state.universities = data.universities;
+                    }
+                    if (data.pins) state.pins = { ...state.pins, ...data.pins };
+                    if (data.bossPin) state.bossPin = data.bossPin;
+                    saveLocalBackup();
+                    populateAllSelects();
+                } else {
+                    await setDoc(configRef, {
+                        universities: state.universities,
+                        pins: state.pins,
+                        bossPin: state.bossPin
+                    });
+                }
+                refreshCurrentView();
+            }, (e) => console.error(e));
+
+            const reportsRef = collection(db, "artifacts", appId, "public", "data", "daily_reports");
+            onSnapshot(reportsRef, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.reports = list;
+                saveLocalBackup();
+                refreshCurrentView();
+            }, (e) => console.error(e));
+
+            const msgsRef = collection(db, "artifacts", appId, "public", "data", "boss_messages");
+            onSnapshot(msgsRef, (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.messages = list;
+                saveLocalBackup();
+                refreshCurrentView();
+            }, (e) => console.error(e));
+        }
+
+        async function syncConfigToCloud() {
+            saveLocalBackup();
+            if (isCloudActive && db) {
+                const configRef = doc(db, "artifacts", appId, "public", "data", "system_config", "main");
+                await setDoc(configRef, {
+                    universities: state.universities,
+                    pins: state.pins,
+                    bossPin: state.bossPin
+                }, { merge: true });
+            }
+        }
+
+        window.navigateBottomTab = function (tab) {
+            if (state.role === "boss") return;
+            state.activeBottomTab = tab;
+
+            document.getElementById("nav-btn-home").classList.toggle("active", tab === "home");
+            document.getElementById("nav-btn-ranking").classList.toggle("active", tab === "ranking");
+
+            document.getElementById("view-login").classList.add("hidden");
+            document.getElementById("view-supervisor").classList.add("hidden");
+            document.getElementById("view-public-ranking").classList.add("hidden");
+            document.getElementById("view-boss").classList.add("hidden");
+
+            if (tab === "ranking") {
+                document.getElementById("view-public-ranking").classList.remove("hidden");
+                renderPublicRankingView();
+            } else {
+                if (state.role === "supervisor") {
+                    document.getElementById("view-supervisor").classList.remove("hidden");
+                    renderSupervisorView();
+                } else {
+                    document.getElementById("view-login").classList.remove("hidden");
+                }
+            }
+        };
+
+        function updateLayoutChrome() {
+            const bottomNav = document.getElementById("bottom-nav");
+            const logoutBtn = document.getElementById("logout-btn");
+
+            if (state.role === "boss") {
+                bottomNav.classList.add("hidden");
+                document.body.classList.add("boss-mode");
+                logoutBtn.classList.remove("hidden");
+            } else {
+                bottomNav.classList.remove("hidden");
+                document.body.classList.remove("boss-mode");
+                if (state.role === "supervisor") {
+                    logoutBtn.classList.remove("hidden");
+                } else {
+                    logoutBtn.classList.add("hidden");
+                }
+            }
+        }
+
+        function refreshCurrentView() {
+            if (state.role === "boss") {
+                renderBossDashboard();
+                renderPinsTab();
+            } else if (state.activeBottomTab === "ranking") {
+                renderPublicRankingView();
+            } else if (state.role === "supervisor") {
+                renderSupervisorView();
+            }
+        }
+
+        window.handleSupervisorLogin = function (e) {
+            e.preventDefault();
+            const uniId = document.getElementById("uni-select").value;
+            const enteredPin = document.getElementById("supervisor-pin").value.trim();
+
+            if (!uniId) {
+                showToast("يرجى اختيار الجامعة أولاً", "error");
+                return;
+            }
+
+            const expectedPin = state.pins[uniId];
+            if (enteredPin !== expectedPin) {
+                showToast("الرقم السري غير صحيح لبيت التطوع المختار", "error");
+                document.getElementById("supervisor-pin").value = "";
+                return;
+            }
+
+            state.role = "supervisor";
+            state.supervisorUniId = uniId;
+            document.getElementById("supervisor-pin").value = "";
+            updateLayoutChrome();
+            navigateBottomTab("home");
+
+            const uniObj = state.universities.find(u => u.id === uniId);
+            showToast(`أهلاً بك في بوابة ${uniObj.name}`, "success");
+        };
+
+        window.logout = function () {
+            state.role = null;
+            state.supervisorUniId = null;
+            updateLayoutChrome();
+            navigateBottomTab("home");
+            showToast("تم تسجيل الخروج بنجاح", "info");
+        };
+
+        let tapCount = 0;
+        let tapTimer = null;
+
+        document.getElementById("secret-brand-btn").addEventListener("click", () => {
+            if (state.role === "boss") return;
+            tapCount++;
+            clearTimeout(tapTimer);
+            tapTimer = setTimeout(() => { tapCount = 0; }, 1400);
+
+            if (tapCount >= 5) {
+                tapCount = 0;
+                openBossModal();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a" || e.key === "ش")) {
+                e.preventDefault();
+                openBossModal();
+            }
+        });
+
+        function openBossModal() {
+            document.getElementById("boss-modal-pin").value = "";
+            document.getElementById("boss-login-modal").classList.add("open");
+            setTimeout(() => document.getElementById("boss-modal-pin").focus(), 100);
+        }
+
+        window.closeBossModal = function () {
+            document.getElementById("boss-login-modal").classList.remove("open");
+        };
+
+        window.handleBossLogin = function (e) {
+            e.preventDefault();
+            const pin = document.getElementById("boss-modal-pin").value.trim();
+            if (pin !== state.bossPin) {
+                showToast("الرقم السري للإدارة العليا غير صحيح", "error");
+                document.getElementById("boss-modal-pin").value = "";
+                return;
+            }
+            closeBossModal();
+            state.role = "boss";
+            state.supervisorUniId = null;
+
+            document.getElementById("view-login").classList.add("hidden");
+            document.getElementById("view-supervisor").classList.add("hidden");
+            document.getElementById("view-public-ranking").classList.add("hidden");
+            document.getElementById("view-boss").classList.remove("hidden");
+
+            updateLayoutChrome();
+            renderBossDashboard();
+            renderPinsTab();
+            showToast("تم الدخول إلى لوحة القيادة المركزية", "success");
+        };
+
+        window.updateLiveCounts = function () {
+            const initiatives = Math.max(0, parseInt(document.getElementById("act-initiatives").value) || 0);
+            const seminars = Math.max(0, parseInt(document.getElementById("act-seminars").value) || 0);
+            const conferences = Math.max(0, parseInt(document.getElementById("act-conferences").value) || 0);
+            const workshops = Math.max(0, parseInt(document.getElementById("act-workshops").value) || 0);
+            const trainings = Math.max(0, parseInt(document.getElementById("act-trainings").value) || 0);
+            const celebrations = Math.max(0, parseInt(document.getElementById("act-celebrations").value) || 0);
+
+            document.getElementById("live-trainings-count").textContent = trainings;
+            document.getElementById("live-events-count").textContent = initiatives + seminars + conferences + workshops + trainings + celebrations;
+        };
+
+        window.handleReportSubmit = async function (e) {
+            e.preventDefault();
+            if (state.role !== "supervisor" || !state.supervisorUniId) return;
+
+            const uniObj = state.universities.find(u => u.id === state.supervisorUniId);
+            if (!uniObj) return;
+            const dateVal = document.getElementById("report-date").value || getTodayISO();
+
+            const initiatives = Math.max(0, parseInt(document.getElementById("act-initiatives").value) || 0);
+            const seminars = Math.max(0, parseInt(document.getElementById("act-seminars").value) || 0);
+            const conferences = Math.max(0, parseInt(document.getElementById("act-conferences").value) || 0);
+            const workshops = Math.max(0, parseInt(document.getElementById("act-workshops").value) || 0);
+            const trainings = Math.max(0, parseInt(document.getElementById("act-trainings").value) || 0);
+            const celebrations = Math.max(0, parseInt(document.getElementById("act-celebrations").value) || 0);
+            const notes = document.getElementById("act-notes").value.trim();
+
+            const total = initiatives + seminars + conferences + workshops + trainings + celebrations;
+            if (total === 0) {
+                showToast("يرجى إدخال رقم واحد على الأقل في الأنشطة أو التدريبات", "error");
+                return;
+            }
+
+            const newReport = {
+                uniId: uniObj.id,
+                uniName: uniObj.name,
+                date: dateVal,
+                initiatives,
+                seminars,
+                conferences,
+                workshops,
+                trainings,
+                celebrations,
+                total,
+                notes,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (isCloudActive && db) {
+                    await addDoc(collection(db, "artifacts", appId, "public", "data", "daily_reports"), newReport);
+                } else {
+                    newReport.id = "rep_" + Date.now();
+                    state.reports.unshift(newReport);
+                    saveLocalBackup();
+                    renderSupervisorView();
+                }
+
+                ["act-initiatives", "act-seminars", "act-conferences", "act-workshops", "act-trainings", "act-celebrations"].forEach(id => {
+                    document.getElementById(id).value = 0;
+                });
+                updateLiveCounts();
+                document.getElementById("act-notes").value = "";
+                showToast("تم إرسال التقرير اليومي للإدارة بنجاح", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("حدث خطأ أثناء حفظ التقرير", "error");
+            }
+        };
+
+        function renderSupervisorView() {
+            const uniId = state.supervisorUniId;
+            const uniObj = state.universities.find(u => u.id === uniId);
+            if (!uniObj) return;
+
+            document.getElementById("sup-uni-name").textContent = uniObj.name;
+
+            const myMessages = state.messages.filter(m => m.target === "all" || m.target === uniId);
+            const msgBox = document.getElementById("sup-messages-list");
+            if (myMessages.length === 0) {
+                msgBox.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-light); text-align: center; padding: 14px 0;">لا توجد رسائل موجهة لبيت التطوع حالياً.</p>`;
+            } else {
+                msgBox.innerHTML = myMessages.map(m => `
+                    <div class="msg-item ${m.target === 'all' ? 'broadcast' : ''}">
+                        <div class="msg-meta">
+                            <span>${m.target === 'all' ? 'تعميم من المدير العام' : 'رسالة خاصة لبيت التطوع'}</span>
+                            <span>${formatArabicDate(m.date)}</span>
+                        </div>
+                        <div class="msg-text">${escapeHtml(m.content)}</div>
+                    </div>
+                `).join("");
+            }
+
+            const myReports = state.reports.filter(r => r.uniId === uniId);
+            const histBox = document.getElementById("sup-history-list");
+            if (myReports.length === 0) {
+                histBox.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-light); text-align: center; padding: 14px 0;">لم يتم تسجيل تقارير لجامعتك بعد.</p>`;
+            } else {
+                histBox.innerHTML = myReports.slice(0, 15).map(r => `
+                    <div class="history-row">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:0.86rem; font-weight:900; color:var(--blue-900);">تاريخ: ${formatArabicDate(r.date)}</span>
+                            <span style="font-size:0.8rem; font-weight:800; color:var(--green-700);">الإجمالي: ${r.total}</span>
+                        </div>
+                        <div class="tags-wrap">
+                            ${r.initiatives ? `<span class="stat-tag">مبادرات: ${r.initiatives}</span>` : ""}
+                            ${r.seminars ? `<span class="stat-tag">ندوات: ${r.seminars}</span>` : ""}
+                            ${r.conferences ? `<span class="stat-tag">مؤتمرات: ${r.conferences}</span>` : ""}
+                            ${r.workshops ? `<span class="stat-tag">ورش: ${r.workshops}</span>` : ""}
+                            ${r.trainings ? `<span class="stat-tag">تدريبات: ${r.trainings}</span>` : ""}
+                            ${r.celebrations ? `<span class="stat-tag">احتفالات: ${r.celebrations}</span>` : ""}
+                        </div>
+                        ${r.notes ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">${escapeHtml(r.notes)}</div>` : ""}
+                    </div>
+                `).join("");
+            }
+        }
+
+        window.renderPublicRankingView = function () {
+            const period = document.getElementById("public-ranking-period").value;
+            const ranked = computeRanking(period);
+            const totalHouses = state.universities.length;
+
+            document.getElementById("public-houses-count").textContent = totalHouses;
+
+            const podiumGrid = document.getElementById("public-podium-grid");
+            const top3 = [
+                { data: ranked[0], cls: "gold", label: "المركز الأول 🥇" },
+                { data: ranked[1], cls: "silver", label: "المركز الثاني 🥈" },
+                { data: ranked[2], cls: "bronze", label: "المركز الثالث 🥉" }
+            ];
+
+            podiumGrid.innerHTML = top3.map(item => {
+                if (!item.data) return "";
+                const hasScore = item.data.total > 0;
+                return `
+                    <div class="podium-card ${item.cls}">
+                        <span class="medal-pill">${item.label}</span>
+                        <div style="font-size: 1.08rem; font-weight: 900; color: var(--blue-900); margin-bottom: 4px;">
+                            ${hasScore ? escapeHtml(item.data.uniName) : "في انتظار التنافس"}
+                        </div>
+                        <div style="font-size: 0.88rem; font-weight: 800; color: var(--green-700);">
+                            ${item.data.total} فعالية ونشاط
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const listBox = document.getElementById("public-ranking-list");
+            const maxVal = ranked[0]?.total || 1;
+
+            listBox.innerHTML = ranked.map((row, idx) => {
+                const rank = idx + 1;
+                const isMine = state.role === "supervisor" && state.supervisorUniId === row.uniId;
+                const circleCls = rank === 1 && row.total > 0 ? "r1" : rank === 2 && row.total > 0 ? "r2" : rank === 3 && row.total > 0 ? "r3" : "";
+                const pct = row.total > 0 ? Math.round((row.total / maxVal) * 100) : 0;
+
+                return `
+                    <div class="public-rank-row ${isMine ? 'highlight-mine' : ''}">
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                            <div class="rank-circle ${circleCls}">${rank}</div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 900; font-size: 0.96rem; color: var(--blue-900);">
+                                    ${escapeHtml(row.uniName)}
+                                    ${isMine ? '<span style="font-size:0.74rem; background:var(--green-600); color:#fff; padding:2px 8px; border-radius:99px; margin-right:6px;">بيت التطوع الخاص بك</span>' : ''}
+                                </div>
+                                <div class="progress-track" style="max-width: 240px;">
+                                    <div class="progress-fill" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="text-align: left; flex-shrink: 0;">
+                            <div style="font-size: 1.15rem; font-weight: 900; color: var(--blue-800);">${row.total}</div>
+                            <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">إجمالي الأنشطة</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        };
+
+        window.switchBossTab = function (tabName, btnEl) {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btnEl.classList.add("active");
+
+            ["ranking", "reports", "messages", "security"].forEach(t => {
+                document.getElementById(`boss-tab-${t}`).classList.add("hidden");
+            });
+            document.getElementById(`boss-tab-${tabName}`).classList.remove("hidden");
+
+            if (tabName === "security") renderPinsTab();
+        };
+
+        function filterReportsByPeriod(reports, period) {
+            if (period === "all") return reports;
+            const todayStr = getTodayISO();
+            const now = new Date();
+
+            return reports.filter(r => {
+                if (!r.date) return false;
+                if (period === "today") return r.date === todayStr;
+                const repDate = new Date(r.date + "T00:00:00");
+                if (period === "week") {
+                    const diffDays = (now - repDate) / (1000 * 60 * 60 * 24);
+                    return diffDays >= -1 && diffDays <= 7;
+                }
+                if (period === "month") {
+                    return r.date.slice(0, 7) === todayStr.slice(0, 7);
+                }
+                return true;
+            });
+        }
+
+        function computeRanking(period) {
+            const filtered = filterReportsByPeriod(state.reports, period);
+            const map = {};
+            state.universities.forEach(u => {
+                map[u.id] = {
+                    uniId: u.id,
+                    uniName: u.name,
+                    initiatives: 0,
+                    seminars: 0,
+                    conferences: 0,
+                    workshops: 0,
+                    trainings: 0,
+                    celebrations: 0,
+                    total: 0
+                };
+            });
+
+            filtered.forEach(r => {
+                if (!map[r.uniId]) return;
+                map[r.uniId].initiatives += (r.initiatives || 0);
+                map[r.uniId].seminars += (r.seminars || 0);
+                map[r.uniId].conferences += (r.conferences || 0);
+                map[r.uniId].workshops += (r.workshops || 0);
+                map[r.uniId].trainings += (r.trainings || 0);
+                map[r.uniId].celebrations += (r.celebrations || 0);
+                map[r.uniId].total += (r.total || 0);
+            });
+
+            return Object.values(map).sort((a, b) => b.total - a.total);
+        }
+
+        window.clearBossReportFilters = function () {
+            document.getElementById("boss-uni-filter").value = "all";
+            document.getElementById("boss-date-filter").value = "";
+            renderBossDashboard();
+        };
+
+        window.renderBossDashboard = function () {
+            const todayStr = getTodayISO();
+            const totalHousesCount = state.universities.length;
+
+            document.getElementById("boss-total-houses-badge").textContent = `إجمالي بيوت التطوع: ${totalHousesCount}`;
+
+            let totalActs = 0;
+            let totalTrainings = 0;
+            const activeTodaySet = new Set();
+
+            state.reports.forEach(r => {
+                totalActs += (r.total || 0);
+                totalTrainings += (r.trainings || 0);
+                if (r.date === todayStr) activeTodaySet.add(r.uniId);
+            });
+
+            document.getElementById("kpi-total-activities").textContent = totalActs;
+            document.getElementById("kpi-total-trainings").textContent = totalTrainings;
+            document.getElementById("kpi-active-today").textContent = `${activeTodaySet.size} / ${totalHousesCount}`;
+            document.getElementById("kpi-total-reports").textContent = state.reports.length;
+
+            const topToday = computeRanking("today")[0];
+            document.getElementById("top-today-name").textContent = topToday && topToday.total > 0 ? topToday.uniName : "لا توجد بيانات اليوم";
+            document.getElementById("top-today-score").textContent = topToday && topToday.total > 0 ? `${topToday.total} فعالية وتدريب` : "0 فعالية وتدريب";
+
+            const topWeek = computeRanking("week")[0];
+            document.getElementById("top-week-name").textContent = topWeek && topWeek.total > 0 ? topWeek.uniName : "لا توجد بيانات هذا الأسبوع";
+            document.getElementById("top-week-score").textContent = topWeek && topWeek.total > 0 ? `${topWeek.total} فعالية وتدريب` : "0 فعالية وتدريب";
+
+            const topMonth = computeRanking("month")[0];
+            document.getElementById("top-month-name").textContent = topMonth && topMonth.total > 0 ? topMonth.uniName : "لا توجد بيانات هذا الشهر";
+            document.getElementById("top-month-score").textContent = topMonth && topMonth.total > 0 ? `${topMonth.total} فعالية وتدريب` : "0 فعالية وتدريب";
+
+            const selectedPeriod = document.getElementById("ranking-period-filter").value;
+            const ranked = computeRanking(selectedPeriod);
+            const maxScore = ranked[0]?.total || 1;
+            const tbody = document.getElementById("ranking-table-body");
+
+            tbody.innerHTML = ranked.map((row, idx) => {
+                const rank = idx + 1;
+                const badgeClass = rank === 1 && row.total > 0 ? "rank-1" : rank === 2 && row.total > 0 ? "rank-2" : rank === 3 && row.total > 0 ? "rank-3" : "";
+                const pct = row.total > 0 ? Math.round((row.total / maxScore) * 100) : 0;
+                return `
+                    <tr>
+                        <td><span class="rank-badge ${badgeClass}">${rank}</span></td>
+                        <td>
+                            <div style="font-weight:900; color:var(--blue-900);">${escapeHtml(row.uniName)}</div>
+                            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                        </td>
+                        <td>${row.initiatives}</td>
+                        <td>${row.seminars}</td>
+                        <td>${row.conferences}</td>
+                        <td>${row.workshops}</td>
+                        <td style="color:var(--green-700); font-weight:900;">${row.trainings}</td>
+                        <td>${row.celebrations}</td>
+                        <td style="font-size:1rem; font-weight:900; color:var(--blue-800);">${row.total}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            const uniFilter = document.getElementById("boss-uni-filter").value;
+            const dateFilter = document.getElementById("boss-date-filter").value;
+            const visibleReports = state.reports.filter(r => {
+                const matchUni = uniFilter === "all" || r.uniId === uniFilter;
+                const matchDate = !dateFilter || r.date === dateFilter;
+                return matchUni && matchDate;
+            });
+
+            const reportsBox = document.getElementById("boss-all-reports-list");
+            if (visibleReports.length === 0) {
+                reportsBox.innerHTML = `<p style="text-align:center; color:var(--text-light); padding:24px 0; font-weight:700;">لا توجد تقارير مطابقة للبحث حالياً.</p>`;
+            } else {
+                reportsBox.innerHTML = visibleReports.map(r => `
+                    <div class="history-row">
+                        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                            <div>
+                                <span style="font-weight:900; color:var(--blue-900); font-size:0.95rem;">${escapeHtml(r.uniName)}</span>
+                                <span style="font-size:0.8rem; color:var(--text-muted); margin-right:8px;">• ${formatArabicDate(r.date)}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <span style="font-weight:900; color:var(--green-700); font-size:0.86rem;">الإجمالي: ${r.total}</span>
+                                <button type="button" onclick="deleteReport('${r.id}')" class="btn btn-danger-soft btn-sm">حذف</button>
+                            </div>
+                        </div>
+                        <div class="tags-wrap">
+                            <span class="stat-tag">مبادرات: ${r.initiatives}</span>
+                            <span class="stat-tag">ندوات: ${r.seminars}</span>
+                            <span class="stat-tag">مؤتمرات: ${r.conferences}</span>
+                            <span class="stat-tag">ورش: ${r.workshops}</span>
+                            <span class="stat-tag">تدريبات: ${r.trainings}</span>
+                            <span class="stat-tag">احتفالات: ${r.celebrations}</span>
+                        </div>
+                        ${r.notes ? `<div style="font-size:0.83rem; color:var(--text-muted); margin-top:6px;">ملاحظات: ${escapeHtml(r.notes)}</div>` : ""}
+                    </div>
+                `).join("");
+            }
+
+            const sentBox = document.getElementById("boss-sent-messages-list");
+            if (state.messages.length === 0) {
+                sentBox.innerHTML = `<p style="text-align:center; color:var(--text-light); padding:16px 0; font-weight:700;">لم يتم إرسال أي رسائل بعد.</p>`;
+            } else {
+                sentBox.innerHTML = state.messages.map(m => {
+                    const targetLabel = m.target === "all"
+                        ? "جميع بيوت التطوع (تعميم)"
+                        : (state.universities.find(u => u.id === m.target)?.name || m.target);
+                    return `
+                        <div class="msg-item ${m.target === 'all' ? 'broadcast' : ''}">
+                            <div class="msg-meta">
+                                <span>إلى: ${escapeHtml(targetLabel)} • ${formatArabicDate(m.date)}</span>
+                                <button type="button" onclick="deleteMessage('${m.id}')" class="btn btn-danger-soft btn-sm" style="padding:3px 9px;">حذف</button>
+                            </div>
+                            <div class="msg-text">${escapeHtml(m.content)}</div>
+                        </div>
+                    `;
+                }).join("");
+            }
+        };
+
+        window.handleSendBossMessage = async function (e) {
+            e.preventDefault();
+            const target = document.getElementById("msg-target").value;
+            const content = document.getElementById("msg-content").value.trim();
+            if (!content) return;
+
+            const newMsg = {
+                target,
+                content,
+                date: getTodayISO(),
+                createdAt: Date.now()
+            };
+
+            try {
+                if (isCloudActive && db) {
+                    await addDoc(collection(db, "artifacts", appId, "public", "data", "boss_messages"), newMsg);
+                } else {
+                    newMsg.id = "msg_" + Date.now();
+                    state.messages.unshift(newMsg);
+                    saveLocalBackup();
+                    renderBossDashboard();
+                }
+                document.getElementById("msg-content").value = "";
+                showToast("تم إرسال الرسالة بنجاح", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("تعذر إرسال الرسالة", "error");
+            }
+        };
+
+        window.deleteReport = async function (id) {
+            try {
+                if (isCloudActive && db) {
+                    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "daily_reports", id));
+                } else {
+                    state.reports = state.reports.filter(r => r.id !== id);
+                    saveLocalBackup();
+                    renderBossDashboard();
+                }
+                showToast("تم حذف التقرير", "info");
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.deleteMessage = async function (id) {
+            try {
+                if (isCloudActive && db) {
+                    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "boss_messages", id));
+                } else {
+                    state.messages = state.messages.filter(m => m.id !== id);
+                    saveLocalBackup();
+                    renderBossDashboard();
+                }
+                showToast("تم حذف الرسالة", "info");
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        window.generateRandomHousePin = function () {
+            const usedPins = new Set(Object.values(state.pins));
+            usedPins.add(state.bossPin);
+            let candidate = "";
+            do {
+                candidate = String(Math.floor(1000 + Math.random() * 9000));
+            } while (usedPins.has(candidate));
+            document.getElementById("new-house-pin").value = candidate;
+        };
+
+        window.handleAddNewHouse = async function (e) {
+            e.preventDefault();
+            const rawName = document.getElementById("new-house-name").value.trim();
+            const rawPin = document.getElementById("new-house-pin").value.trim();
+
+            if (!rawName) {
+                showToast("يرجى إدخال اسم بيت التطوع أو الجامعة", "error");
+                return;
+            }
+            if (!/^\d{4,6}$/.test(rawPin)) {
+                showToast("الرقم السري يجب أن يتكون من 4 أرقام", "error");
+                return;
+            }
+
+            const duplicateName = state.universities.some(u => u.name.trim() === rawName);
+            if (duplicateName) {
+                showToast("بيت التطوع هذا مسجل بالفعل في المنظومة", "error");
+                return;
+            }
+
+            const newId = "house_" + Date.now();
+            const newHouseObj = {
+                id: newId,
+                name: rawName,
+                defaultPin: rawPin,
+                isCustom: true
+            };
+
+            state.universities.push(newHouseObj);
+            state.pins[newId] = rawPin;
+
+            try {
+                await syncConfigToCloud();
+                populateAllSelects();
+                renderPinsTab();
+                renderBossDashboard();
+
+                document.getElementById("new-house-name").value = "";
+                document.getElementById("new-house-pin").value = "";
+                showToast(`تمت إضافة "${rawName}" برقم سري (${rawPin}) بنجاح`, "success");
+            } catch (err) {
+                console.error(err);
+                showToast("حدث خطأ أثناء إضافة بيت التطوع", "error");
+            }
+        };
+
+        window.deleteCustomHouse = async function (houseId) {
+            const target = state.universities.find(u => u.id === houseId);
+            if (!target || !target.isCustom) return;
+
+            state.universities = state.universities.filter(u => u.id !== houseId);
+            delete state.pins[houseId];
+
+            await syncConfigToCloud();
+            populateAllSelects();
+            renderPinsTab();
+            renderBossDashboard();
+            showToast(`تم حذف ${target.name} من القائمة`, "info");
+        };
+
+        function renderPinsTab() {
+            document.getElementById("boss-pin-input").value = state.bossPin;
+            const grid = document.getElementById("pins-management-grid");
+            grid.innerHTML = state.universities.map(u => `
+                <div class="pin-card">
+                    <div>
+                        <div style="font-weight:900; color:var(--blue-900); font-size:0.9rem;">
+                            ${escapeHtml(u.name)}
+                            ${u.isCustom ? '<span style="font-size:0.68rem; background:var(--green-100); color:var(--green-700); padding:1px 6px; border-radius:6px; margin-right:4px;">مضاف</span>' : ''}
+                        </div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">الرقم السري (4 أرقام)</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:5px;">
+                        <input type="text" id="pin-field-${u.id}" maxlength="6" value="${state.pins[u.id] || u.defaultPin}" class="form-control" style="width:76px; padding:7px; text-align:center; font-weight:900; font-size:0.95rem;">
+                        <button type="button" onclick="saveUniPin('${u.id}')" class="btn btn-primary btn-sm">حفظ</button>
+                        ${u.isCustom ? `<button type="button" onclick="deleteCustomHouse('${u.id}')" class="btn btn-danger-soft btn-sm" title="حذف بيت التطوع">✕</button>` : ''}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        window.saveBossPin = async function () {
+            const val = document.getElementById("boss-pin-input").value.trim();
+            if (val.length < 4) {
+                showToast("الرقم السري يجب ألا يقل عن 4 أرقام", "error");
+                return;
+            }
+            state.bossPin = val;
+            await syncConfigToCloud();
+            showToast("تم تحديث الرقم السري للمدير العام", "success");
+        };
+
+        window.saveUniPin = async function (uniId) {
+            const val = document.getElementById(`pin-field-${uniId}`).value.trim();
+            if (val.length < 4) {
+                showToast("الرقم السري يجب أن يتكون من 4 أرقام على الأقل", "error");
+                return;
+            }
+            state.pins[uniId] = val;
+            await syncConfigToCloud();
+            const uniName = state.universities.find(u => u.id === uniId)?.name;
+            showToast(`تم تحديث الرقم السري لـ ${uniName}`, "success");
+        };
+
+        window.openResetModal = function () {
+            document.getElementById("reset-confirm-modal").classList.add("open");
+        };
+
+        window.closeResetModal = function () {
+            document.getElementById("reset-confirm-modal").classList.remove("open");
+        };
+
+        window.executeSystemReset = async function () {
+            closeResetModal();
+            try {
+                if (isCloudActive && db) {
+                    const repSnap = await getDocs(collection(db, "artifacts", appId, "public", "data", "daily_reports"));
+                    for (const d of repSnap.docs) {
+                        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "daily_reports", d.id));
+                    }
+                    const msgSnap = await getDocs(collection(db, "artifacts", appId, "public", "data", "boss_messages"));
+                    for (const d of msgSnap.docs) {
+                        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "boss_messages", d.id));
+                    }
+                }
+                state.reports = [];
+                state.messages = [];
+                saveLocalBackup();
+                renderBossDashboard();
+                showToast("تم تصفير كافة التقارير والرسائل بنجاح", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("حدث خطأ أثناء التصفير", "error");
+            }
+        };
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadLocalBackup();
+            populateAllSelects();
+            initSplash();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
