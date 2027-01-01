@@ -648,6 +648,33 @@
             color: var(--text-muted);
         }
 
+        .date-picker-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .date-status-hint {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--blue-800);
+            margin-top: 6px;
+        }
+
+        .day-summary-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--blue-50);
+            border: 1.5px solid var(--blue-100);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 14px;
+        }
+
         /* ==================== صفحة الرانكينج العام للمشرفين ==================== */
         .podium-grid {
             display: grid;
@@ -1173,14 +1200,19 @@
             <div class="grid-2">
                 <div class="card">
                     <div class="card-header-banner green-accent" style="padding: 18px 22px;">
-                        <h3 style="font-size: 1.06rem; font-weight: 900;">تسجيل فعاليات وأنشطة اليوم</h3>
-                        <p style="font-size: 0.8rem; opacity: 0.92;">أدخل أعداد الفعاليات والتدريبات والمستفيدين والمترددين داخل بيت التطوع</p>
+                        <h3 style="font-size: 1.06rem; font-weight: 900;">تسجيل فعاليات وأنشطة أي يوم (قديم أو جديد)</h3>
+                        <p style="font-size: 0.8rem; opacity: 0.92;">اختر التاريخ من الكالندر لتسجيل أو تعديل تقرير هذا اليوم بشكل مستقل</p>
                     </div>
                     <div class="card-body">
                         <form id="daily-report-form" onsubmit="handleReportSubmit(event)">
                             <div class="form-group">
-                                <label class="form-label" for="report-date">تاريخ التنفيذ</label>
-                                <input type="date" id="report-date" class="form-control" required>
+                                <label class="form-label" for="report-date">تاريخ التنفيذ (يمكن اختيار يوم ماضي)</label>
+                                <div class="date-picker-row">
+                                    <input type="date" id="report-date" class="form-control" style="flex:1; min-width:190px;" onchange="onSupervisorDateChange()" required>
+                                    <button type="button" onclick="loadReportForSelectedDate()" class="btn btn-outline btn-sm" style="height:46px;">فتح تقرير اليوم</button>
+                                    <button type="button" onclick="jumpToTodayReport()" class="btn btn-outline btn-sm" style="height:46px;">اليوم</button>
+                                </div>
+                                <div id="report-date-hint" class="date-status-hint">يوم جديد بدون تقرير مسجل بعد</div>
                             </div>
 
                             <div class="activities-grid">
@@ -1410,15 +1442,31 @@
 
             <div id="boss-tab-ranking" class="card">
                 <div class="card-body">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
                         <h3 style="font-size: 1.08rem; font-weight: 900; color: var(--blue-900);">ترتيب بيوت التطوع حسب النشاط</h3>
-                        <select id="ranking-period-filter" onchange="renderBossDashboard()" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.86rem;">
-                            <option value="all">الإجمالي الكلي (منذ البداية)</option>
-                            <option value="today">نشاط اليوم فقط</option>
-                            <option value="week">آخر 7 أيام (الأسبوع)</option>
-                            <option value="month">الشهر الحالي</option>
-                        </select>
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                            <select id="ranking-period-filter" onchange="onBossRankingFilterChange()" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.86rem;">
+                                <option value="all">الإجمالي الكلي (منذ البداية)</option>
+                                <option value="today">نشاط اليوم فقط</option>
+                                <option value="week">آخر 7 أيام (الأسبوع)</option>
+                                <option value="month">الشهر الحالي</option>
+                                <option value="custom_day">يوم محدد (قديم أو جديد)</option>
+                            </select>
+                            <input type="date" id="ranking-custom-date" onchange="renderBossDashboard()" class="form-control hidden" style="width: auto; padding: 8px 12px; font-size: 0.86rem;">
+                        </div>
                     </div>
+
+                    <div id="boss-ranking-summary-banner" class="day-summary-banner">
+                        <div>
+                            <strong id="boss-ranking-scope-label" style="color: var(--blue-900); font-size: 0.94rem;">الإجمالي الكلي لجميع بيوت التطوع</strong>
+                            <div id="boss-ranking-scope-sub" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">مجموع الفعاليات: 0 • عدد التقارير: 0</div>
+                        </div>
+                        <button type="button" id="boss-toggle-day-details-btn" onclick="toggleBossDayBreakdown()" class="btn btn-outline btn-sm hidden">
+                            تفاصيل اليوم المختار
+                        </button>
+                    </div>
+
+                    <div id="boss-day-breakdown-box" class="hidden" style="margin-bottom: 16px;"></div>
 
                     <div class="table-responsive">
                         <table>
@@ -1629,6 +1677,7 @@
         let db = null;
         let isCloudActive = false;
         let editingReportId = null;
+        let showBossDayBreakdown = false;
 
         let state = {
             role: null,
@@ -1734,6 +1783,8 @@
             const todayStr = getTodayISO();
             const dateInput = document.getElementById("report-date");
             if (!dateInput.value) dateInput.value = todayStr;
+            const bossCustomDate = document.getElementById("ranking-custom-date");
+            if (bossCustomDate && !bossCustomDate.value) bossCustomDate.value = todayStr;
             document.getElementById("today-date-badge").textContent = "تاريخ اليوم: " + formatArabicDate(todayStr);
         }
 
@@ -1931,6 +1982,7 @@
             document.getElementById("supervisor-pin").value = "";
             updateLayoutChrome();
             navigateBottomTab("home");
+            onSupervisorDateChange();
 
             const uniObj = state.universities.find(u => u.id === uniId);
             showToast(`أهلاً بك في بوابة ${uniObj.name}`, "success");
@@ -2013,6 +2065,55 @@
             document.getElementById("live-events-count").textContent = initiatives + seminars + conferences + workshops + trainings + celebrations;
         };
 
+        function findSupervisorReportByDate(dateVal) {
+            if (!state.supervisorUniId || !dateVal) return null;
+            return state.reports.find(r => r.uniId === state.supervisorUniId && r.date === dateVal) || null;
+        }
+
+        window.onSupervisorDateChange = function () {
+            const dateVal = document.getElementById("report-date").value || getTodayISO();
+            const existing = findSupervisorReportByDate(dateVal);
+            const hint = document.getElementById("report-date-hint");
+            if (!hint) return;
+            if (existing) {
+                hint.textContent = `يوجد تقرير مسجل ليوم ${formatArabicDate(dateVal)} (الإجمالي: ${existing.total}) — اضغط "فتح تقرير اليوم" لتعديله.`;
+                hint.style.color = "var(--green-700)";
+            } else {
+                hint.textContent = `لا يوجد تقرير مسجل ليوم ${formatArabicDate(dateVal)} — يمكنك إدخال بيانات هذا اليوم بشكل مستقل.`;
+                hint.style.color = "var(--blue-800)";
+            }
+        };
+
+        window.loadReportForSelectedDate = function () {
+            const dateVal = document.getElementById("report-date").value || getTodayISO();
+            const existing = findSupervisorReportByDate(dateVal);
+            if (!existing) {
+                editingReportId = null;
+                ["act-initiatives", "act-seminars", "act-conferences", "act-workshops", "act-trainings", "act-celebrations", "act-beneficiaries", "act-forms", "act-visitors"].forEach(id => {
+                    document.getElementById(id).value = 0;
+                });
+                document.getElementById("act-notes").value = "";
+                updateLiveCounts();
+                document.querySelector("#daily-report-form button[type='submit']").textContent = "حفظ وإرسال التقرير اليومي للإدارة";
+                document.getElementById("cancel-edit-report-btn").classList.add("hidden");
+                onSupervisorDateChange();
+                showToast(`لا يوجد تقرير سابق ليوم ${formatArabicDate(dateVal)}، جاهز للإدخال`, "info");
+                return;
+            }
+            startEditReport(existing.id);
+        };
+
+        window.jumpToTodayReport = function () {
+            const todayStr = getTodayISO();
+            document.getElementById("report-date").value = todayStr;
+            const existing = findSupervisorReportByDate(todayStr);
+            if (existing) {
+                startEditReport(existing.id);
+            } else {
+                cancelEditReport();
+            }
+        };
+
         window.toggleFbEdit = function (editing) {
             const savedView = document.getElementById("sup-fb-saved-view");
             const formView = document.getElementById("sup-fb-form-view");
@@ -2091,6 +2192,7 @@
             document.getElementById("act-visitors").value = rep.visitors || 0;
             document.getElementById("act-notes").value = rep.notes || "";
             updateLiveCounts();
+            onSupervisorDateChange();
 
             const submitBtn = document.querySelector("#daily-report-form button[type='submit']");
             submitBtn.textContent = "حفظ التعديلات على التقرير";
@@ -2108,6 +2210,7 @@
             const submitBtn = document.querySelector("#daily-report-form button[type='submit']");
             submitBtn.textContent = "حفظ وإرسال التقرير اليومي للإدارة";
             document.getElementById("cancel-edit-report-btn").classList.add("hidden");
+            onSupervisorDateChange();
         };
 
         window.handleReportSubmit = async function (e) {
@@ -2137,7 +2240,9 @@
             }
 
             try {
-                if (editingReportId) {
+                const targetReportId = editingReportId || findSupervisorReportByDate(dateVal)?.id || null;
+
+                if (targetReportId) {
                     const updatedPayload = {
                         date: dateVal,
                         initiatives,
@@ -2154,14 +2259,14 @@
                         updatedAt: Date.now()
                     };
                     if (isCloudActive && db) {
-                        await updateDoc(doc(db, "artifacts", appId, "public", "data", "daily_reports", editingReportId), updatedPayload);
+                        await updateDoc(doc(db, "artifacts", appId, "public", "data", "daily_reports", targetReportId), updatedPayload);
                     } else {
-                        state.reports = state.reports.map(r => r.id === editingReportId ? { ...r, ...updatedPayload } : r);
+                        state.reports = state.reports.map(r => r.id === targetReportId ? { ...r, ...updatedPayload } : r);
                         saveLocalBackup();
                         renderSupervisorView();
                     }
                     cancelEditReport();
-                    showToast("تم تحديث التقرير بنجاح", "success");
+                    showToast(`تم تحديث تقرير يوم ${formatArabicDate(dateVal)} بنجاح`, "success");
                     return;
                 }
 
@@ -2193,7 +2298,7 @@
                 }
 
                 cancelEditReport();
-                showToast("تم إرسال التقرير اليومي للإدارة بنجاح", "success");
+                showToast(`تم إرسال تقرير يوم ${formatArabicDate(dateVal)} للإدارة بنجاح`, "success");
             } catch (err) {
                 console.error(err);
                 showToast("حدث خطأ أثناء حفظ التقرير", "error");
@@ -2207,6 +2312,7 @@
 
             document.getElementById("sup-uni-name").textContent = uniObj.name;
             renderFacebookSection();
+            onSupervisorDateChange();
 
             const myMessages = state.messages.filter(m => m.target === "all" || m.target === uniId);
             const msgBox = document.getElementById("sup-messages-list");
@@ -2224,12 +2330,14 @@
                 `).join("");
             }
 
-            const myReports = state.reports.filter(r => r.uniId === uniId);
+            const myReports = state.reports
+                .filter(r => r.uniId === uniId)
+                .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (b.createdAt || 0) - (a.createdAt || 0));
             const histBox = document.getElementById("sup-history-list");
             if (myReports.length === 0) {
                 histBox.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-light); text-align: center; padding: 14px 0;">لم يتم تسجيل تقارير لجامعتك بعد.</p>`;
             } else {
-                histBox.innerHTML = myReports.slice(0, 15).map(r => `
+                histBox.innerHTML = myReports.slice(0, 20).map(r => `
                     <div class="history-row">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <span style="font-size:0.86rem; font-weight:900; color:var(--blue-900);">تاريخ: ${formatArabicDate(r.date)}</span>
@@ -2329,13 +2437,14 @@
             if (tabName === "security") renderPinsTab();
         };
 
-        function filterReportsByPeriod(reports, period) {
+        function filterReportsByPeriod(reports, period, customDate = "") {
             if (period === "all") return reports;
             const todayStr = getTodayISO();
             const now = new Date();
 
             return reports.filter(r => {
                 if (!r.date) return false;
+                if (period === "custom_day") return customDate ? r.date === customDate : true;
                 if (period === "today") return r.date === todayStr;
                 const repDate = new Date(r.date + "T00:00:00");
                 if (period === "week") {
@@ -2349,8 +2458,8 @@
             });
         }
 
-        function computeRanking(period) {
-            const filtered = filterReportsByPeriod(state.reports, period);
+        function computeRanking(period, customDate = "") {
+            const filtered = filterReportsByPeriod(state.reports, period, customDate);
             const map = {};
             state.universities.forEach(u => {
                 map[u.id] = {
@@ -2387,6 +2496,25 @@
 
             return Object.values(map).sort((a, b) => b.total - a.total);
         }
+
+        window.onBossRankingFilterChange = function () {
+            const period = document.getElementById("ranking-period-filter").value;
+            const dateInput = document.getElementById("ranking-custom-date");
+            if (period === "custom_day") {
+                dateInput.classList.remove("hidden");
+                if (!dateInput.value) dateInput.value = getTodayISO();
+            } else {
+                dateInput.classList.add("hidden");
+                showBossDayBreakdown = false;
+                document.getElementById("boss-day-breakdown-box").classList.add("hidden");
+            }
+            renderBossDashboard();
+        };
+
+        window.toggleBossDayBreakdown = function () {
+            showBossDayBreakdown = !showBossDayBreakdown;
+            renderBossDashboard();
+        };
 
         window.clearBossReportFilters = function () {
             document.getElementById("boss-uni-filter").value = "all";
@@ -2440,7 +2568,64 @@
             document.getElementById("top-month-score").textContent = topMonth && topMonth.total > 0 ? `${topMonth.total} فعالية وتدريب` : "0 فعالية وتدريب";
 
             const selectedPeriod = document.getElementById("ranking-period-filter").value;
-            const ranked = computeRanking(selectedPeriod);
+            const customDate = document.getElementById("ranking-custom-date").value || "";
+            const ranked = computeRanking(selectedPeriod, customDate);
+            const filteredReports = filterReportsByPeriod(state.reports, selectedPeriod, customDate);
+            const scopeTotal = ranked.reduce((acc, r) => acc + (r.total || 0), 0);
+
+            const scopeLabelEl = document.getElementById("boss-ranking-scope-label");
+            const scopeSubEl = document.getElementById("boss-ranking-scope-sub");
+            const detailsBtn = document.getElementById("boss-toggle-day-details-btn");
+            const breakdownBox = document.getElementById("boss-day-breakdown-box");
+
+            if (selectedPeriod === "custom_day") {
+                scopeLabelEl.textContent = `ملخص يوم ${formatArabicDate(customDate)} لجميع بيوت التطوع`;
+                scopeSubEl.textContent = `إجمالي الفعاليات في هذا اليوم: ${scopeTotal} • عدد التقارير المسجلة: ${filteredReports.length}`;
+                detailsBtn.classList.remove("hidden");
+                detailsBtn.textContent = showBossDayBreakdown ? "إخفاء تفاصيل اليوم" : "تفاصيل اليوم المختار";
+
+                if (showBossDayBreakdown) {
+                    breakdownBox.classList.remove("hidden");
+                    if (filteredReports.length === 0) {
+                        breakdownBox.innerHTML = `<div class="history-row" style="text-align:center; color:var(--text-muted);">لا توجد تقارير مسجلة في يوم ${formatArabicDate(customDate)}.</div>`;
+                    } else {
+                        breakdownBox.innerHTML = filteredReports.map(r => `
+                            <div class="history-row">
+                                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                                    <strong style="color:var(--blue-900);">${escapeHtml(r.uniName)}</strong>
+                                    <span style="color:var(--green-700); font-weight:900; font-size:0.86rem;">إجمالي اليوم: ${r.total}</span>
+                                </div>
+                                <div class="tags-wrap">
+                                    <span class="stat-tag">مبادرات: ${r.initiatives}</span>
+                                    <span class="stat-tag">ندوات: ${r.seminars}</span>
+                                    <span class="stat-tag">مؤتمرات: ${r.conferences}</span>
+                                    <span class="stat-tag">ورش: ${r.workshops}</span>
+                                    <span class="stat-tag">تدريبات: ${r.trainings}</span>
+                                    <span class="stat-tag">احتفالات: ${r.celebrations}</span>
+                                    <span class="stat-tag">متوسط المستفيدين: ${r.beneficiaries || 0}</span>
+                                    <span class="stat-tag">استمارات تطوع: ${r.volunteerForms || 0}</span>
+                                    <span class="stat-tag">المترددين: ${r.visitors || 0}</span>
+                                </div>
+                                ${r.notes ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">ملاحظات: ${escapeHtml(r.notes)}</div>` : ""}
+                            </div>
+                        `).join("");
+                    }
+                } else {
+                    breakdownBox.classList.add("hidden");
+                }
+            } else {
+                const periodNames = {
+                    all: "الإجمالي الكلي لجميع بيوت التطوع",
+                    today: "إجمالي نشاط اليوم لجميع بيوت التطوع",
+                    week: "إجمالي آخر 7 أيام لجميع بيوت التطوع",
+                    month: "إجمالي الشهر الحالي لجميع بيوت التطوع"
+                };
+                scopeLabelEl.textContent = periodNames[selectedPeriod] || periodNames.all;
+                scopeSubEl.textContent = `مجموع الفعاليات: ${scopeTotal} • عدد التقارير: ${filteredReports.length}`;
+                detailsBtn.classList.add("hidden");
+                breakdownBox.classList.add("hidden");
+            }
+
             const maxScore = ranked[0]?.total || 1;
             const tbody = document.getElementById("ranking-table-body");
 
